@@ -1,0 +1,12 @@
+{
+  "intent": "activity_search",
+  "poll_question": null,
+  "poll_options": [],
+  "booking_what": null,
+  "booking_where": null,
+  "booking_when": null,
+  "booking_headcount": null,
+  "reminder_text": null,
+  "reminder_when": null,
+  "activity_query": "rooftop bars"
+}

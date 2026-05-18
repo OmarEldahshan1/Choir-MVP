@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+__MACOSX/
+
+# Editor/IDE
+.vscode/
+.idea/
+*.swp

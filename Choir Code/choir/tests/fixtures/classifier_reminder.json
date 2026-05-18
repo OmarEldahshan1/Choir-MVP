@@ -1,0 +1,12 @@
+{
+  "intent": "reminder",
+  "poll_question": null,
+  "poll_options": [],
+  "booking_what": null,
+  "booking_where": null,
+  "booking_when": null,
+  "booking_headcount": null,
+  "reminder_text": "buy ice for the party",
+  "reminder_when": "2026-05-18T17:00:00+00:00",
+  "activity_query": null
+}

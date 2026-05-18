@@ -1,0 +1,12 @@
+{
+  "intent": "poll",
+  "poll_question": "Where should we eat Friday?",
+  "poll_options": ["Pizza", "Sushi", "Tacos"],
+  "booking_what": null,
+  "booking_where": null,
+  "booking_when": null,
+  "booking_headcount": null,
+  "reminder_text": null,
+  "reminder_when": null,
+  "activity_query": null
+}

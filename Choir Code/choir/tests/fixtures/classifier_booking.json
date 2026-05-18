@@ -1,0 +1,12 @@
+{
+  "intent": "booking",
+  "poll_question": null,
+  "poll_options": [],
+  "booking_what": "dinner",
+  "booking_where": "Tartine",
+  "booking_when": "2026-05-22T19:30:00+00:00",
+  "booking_headcount": 5,
+  "reminder_text": null,
+  "reminder_when": null,
+  "activity_query": null
+}
