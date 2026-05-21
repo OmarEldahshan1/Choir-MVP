@@ -68,6 +68,7 @@ async def check_weather(ctx: dict, group_id: str, city: str, when_iso: str, even
     when = datetime.fromisoformat(when_iso)
     result: WeatherResult = await weather.get_forecast(city, when)
 
+    tz_name: str | None = None
     async with session_factory() as session:
         event = await session.get(Event, UUID(event_id))
         if event is not None:
@@ -76,12 +77,15 @@ async def check_weather(ctx: dict, group_id: str, city: str, when_iso: str, even
                 "temp_c": result.temp_c,
                 "is_bad": result.is_bad,
             }}
+        group = await session.get(Group, group_id)
+        if group is not None:
+            tz_name = group.timezone
         await session.commit()
 
     if not result.is_bad:
         return
 
-    nice_date = friendly_date(when)
+    nice_date = friendly_date(when, tz_name)
     await bot.send_message(
         chat_id=int(group_id),
         text=f"Heads up — looks like {result.condition.lower()} on {nice_date}. Still on?",

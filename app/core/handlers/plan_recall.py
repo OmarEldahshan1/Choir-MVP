@@ -7,12 +7,12 @@ from app.core.handlers.base import HandlerServices
 from app.core.types import GroupMemory, ParsedMessage, Response
 
 
-def _summarize(event: Event) -> str:
+def _summarize(event: Event, timezone_name: str | None) -> str:
     payload = event.payload or {}
     if event.type == "booking":
         what = payload.get("what", "the plan")
         where = payload.get("where", "")
-        when = friendly_datetime(event.scheduled_at) if event.scheduled_at else ""
+        when = friendly_datetime(event.scheduled_at, timezone_name) if event.scheduled_at else ""
         pieces = [what]
         if where:
             pieces.append(f"at {where}")
@@ -20,7 +20,7 @@ def _summarize(event: Event) -> str:
             pieces.append(when)
         return f"Last plan: {' '.join(pieces)}."
     if event.type == "availability_poll":
-        when = friendly_date(event.scheduled_at) if event.scheduled_at else "this week"
+        when = friendly_date(event.scheduled_at, timezone_name) if event.scheduled_at else "this week"
         return f"Last thing on deck: an availability poll for {when}."
     return f"Last plan ({event.type}): {payload}."
 
@@ -43,4 +43,4 @@ async def handle(
     event = result.scalar_one_or_none()
     if event is None:
         return Response(text="I don't have any confirmed plans on record yet.")
-    return Response(text=_summarize(event))
+    return Response(text=_summarize(event, memory.timezone))

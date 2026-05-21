@@ -31,9 +31,23 @@ Your task: classify the user's intent and extract all structured fields from the
 Return ONLY a JSON object. No preamble. No markdown. No explanation.
 Current UTC time: {now_utc}
 
-JSON schema:
+Intent meanings:
+- poll              → quick yes/no or multi-choice vote (e.g., "poll for dinner: pizza, sushi")
+- booking           → confirm a specific plan with time + place (e.g., "let's do dinner at Tartine Friday 8pm")
+- reminder          → schedule a future ping (e.g., "remind us tomorrow at 3pm to leave")
+- activity_search   → suggest things to do or places to go
+- plan_recall       → "what did we decide" / "what's the plan" — list recent plans
+- availability      → quick free/busy poll (legacy; prefer find_time below for full meeting-time finding)
+- member_list       → "show roster" / "who's in the group" / "/members"
+- member_role       → assign or clear a role (e.g., "make Sarah treasurer" / "@sarah is now president" / "Sarah no longer treasurer")
+- attendance_start  → take attendance for a meeting happening now (e.g., "/attendance", "take attendance for tonight's exec meeting", "roll call")
+- attendance_report → show recent meeting attendance stats / export
+- find_time         → THE big one: find a time everyone is free (e.g., "find a time we can meet", "when can we all do dinner this week", "/findtime"). Prefer this over availability for full scheduling.
+- unknown           → none of the above; the dispatcher will give a helpful prompt
+
+JSON schema (return ALL keys, use null when not applicable):
 {
-  "intent": "poll|booking|reminder|activity_search|plan_recall|availability|unknown",
+  "intent": "poll|booking|reminder|activity_search|plan_recall|availability|member_list|member_role|attendance_start|attendance_report|find_time|unknown",
   "poll_question": "string or null",
   "poll_options": ["string"] or [],
   "booking_what": "string or null",
@@ -42,5 +56,10 @@ JSON schema:
   "booking_headcount": integer or null,
   "reminder_text": "string or null",
   "reminder_when": "ISO8601 or null",
-  "activity_query": "string or null"
+  "activity_query": "string or null",
+  "member_name": "string or null (the person being roled — drop the @ if present)",
+  "member_role": "string or null (e.g., 'president', 'treasurer', 'social chair'; use 'none' to clear)",
+  "attendance_title": "string or null (defaults to 'Meeting' if not specified)",
+  "find_time_title": "string or null (defaults to 'Meeting time')",
+  "find_time_week_offset": "integer (0=this week, 1=next week, 2=in two weeks). Default 0."
 }

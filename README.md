@@ -31,16 +31,21 @@ app/
     handlers/                      One file per intent. Same signature, same return shape.
       base.py                      Defines the handler shape (Protocol).
       poll.py                      "Make a poll"
-      booking.py                   "Let's book / let's plan dinner Friday"
-      reminder.py                  "Remind us at 3pm to leave"
+      booking.py                   "Let's book / let's plan dinner Friday" (sends an .ics file)
+      reminder.py                  "Remind us at 3pm to leave" (snooze/done buttons when it fires)
       activity.py                  "Find us something to do"
-      availability.py              "When is everyone free?"
+      availability.py              Quick free/busy poll (legacy; prefer find_time)
       plan_recall.py               "What's the plan / what did we decide?"
+      member_list.py               "Show the roster" — lists everyone Choir's tracked
+      member_role.py               "Make Sarah president" — assign or clear someone's role
+      attendance.py                "Take attendance" (start) + "Show attendance" (report+CSV export)
+      find_time.py                 THE wedge — When2Meet-style 7-day × 3-slot grid for finding meeting times
     onboarding/
       flow.py                      3-question intro when bot joins a new group.
       states.py                    States of that flow.
     memory/
       store.py                     Loads/saves group memory (city, organizer, recent events, pending action).
+      roster.py                    Member roster: upsert (auto-track), list, find-by-name, set_role.
     services/                      Claude-backed adapters. Take an LLM client, return data.
       places.py                    "Find places" guesses.
       weather.py                   "Typical weather for city + date" guesses.
@@ -56,9 +61,12 @@ app/
 
   ─── db/  DATABASE  (platform-agnostic) ──────────────────────────
   db/
-    models.py                      SQLAlchemy tables: Group, Member, Event.
+    models.py                      SQLAlchemy tables: Group, Member, Event, Meeting, AttendanceRecord,
+                                   AvailabilityRequest, AvailabilityResponse.
     session.py                     Connection setup.
     migrations/                    Versioned schema changes (Alembic). One file per change.
+                                   001=init, 002=pending_action, 003=member_roster,
+                                   004=attendance, 005=find_time
 
   ─── worker/  BACKGROUND JOBS  (MIXED today) ────────────────────
   worker/
@@ -86,6 +94,9 @@ README.md                          This file.
 | Add a new background job | `app/worker/tasks.py` + register in `app/worker/settings.py` (`functions` list) |
 | Add a new database column | New file in `app/db/migrations/versions/` + update `app/db/models.py` |
 | Change onboarding questions | `app/core/onboarding/flow.py` |
+| Tweak roster behavior | `app/core/memory/roster.py` (auto-track + lookup) |
+| Tweak attendance message format | `app/core/handlers/attendance.py` + `_refresh_attendance_message` in `app/main.py` |
+| Change find-time slot definitions (AM/PM/EVE) | `app/core/handlers/find_time.py` (`SLOT_LABELS`) + `app/main.py` (same constants) |
 | Add Discord support | Create `app/channels/discord/`, implement the methods in `app/channels/base.py` |
 | Add GroupMe support | Create `app/channels/groupme/`, implement the methods in `app/channels/base.py` |
 
@@ -114,12 +125,24 @@ curl http://localhost:8000/healthz
 4. **Handlers never call platform SDKs directly.** They return a `Response`; the channel adapter sends it. (Today this rule is bent in `main.py` for Telegram — will be enforced when we add a second platform.)
 5. **Tests don't touch real services** — no real DB, no real Telegram, no real Claude.
 
+## Current feature set
+
+What Choir does today:
+- **Polls** — `/poll` or "@bot poll for dinner: pizza, sushi, tacos"
+- **Plans** — "@bot let's do dinner at Tartine Friday 8pm" (sends an .ics calendar file)
+- **Reminders** — "@bot remind us in 2 minutes" (with snooze/done buttons when they fire)
+- **Activity search** — "@bot find us something to do" (Claude-guessed)
+- **Plan recall** — "@bot what's the plan"
+- **Roster** — auto-tracks every member who speaks; `/members` to view; "@bot make Sarah president" to assign roles
+- **Attendance** — `/attendance` posts a take-roll message with Here/Out/Close buttons; `/attended` shows recent stats + CSV export
+- **Find-a-time** — `/findtime` posts a 7-day × 3-slot grid; members tap their free slots; Show overlap reveals the best times
+
 ## What's next on the roadmap
 
 Short-term:
-- Member roster + DM channel (foundation for the When2Meet-killer feature)
-- Real availability finder via DMs to each member
-- Google Calendar read/write integration
+- Per-member DMs for richer availability (requires each member to /start the bot first)
+- Google Calendar read/write integration (real moat)
+- Web dashboard for exec boards (attendance graphs, member directory, monetization unlock)
 
 Adding platforms (in priority order):
 - Discord (richest API, tech-club friendly)
@@ -129,3 +152,4 @@ Adding platforms (in priority order):
 Discussed but not on the near-term roadmap:
 - Voice / image message understanding (Claude multimodal)
 - iMessage gateway (via Sendblue-style Mac mini relays — expensive, fragile, "Pro tier" later)
+- Recurring reminders (weekly meeting RRULE handling)

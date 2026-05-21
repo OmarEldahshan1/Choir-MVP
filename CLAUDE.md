@@ -18,10 +18,13 @@ app/
     dispatcher.py                  Plain match statement on Intent. No magic.
     date_format.py                 Cross-platform datetime formatting.
     calendar_file.py               .ics calendar file builder (booking exports).
-    handlers/                      poll, booking, reminder, activity, availability, plan_recall.
+    handlers/                      poll, booking, reminder, activity, availability, plan_recall,
+                                   member_list, member_role, attendance, find_time.
                                    Shared signature: handle(msg, memory, session, services=None) -> Response.
+                                   attendance.py exports handle_start + handle_report (2 intents).
     services/                      places.py, weather.py, timezone.py: Claude-backed adapters.
     memory/store.py                GroupMemory load/save. Reads last 10 events.
+    memory/roster.py               Member roster: upsert (auto-track), list, find-by-name, set_role.
     onboarding/                    3-question state machine (AWAITING_NAME -> _CITY -> _ORGANIZER -> COMPLETE).
     prompts/system.md              Classifier system prompt template.
   channels/                        MOUTH AND EARS — one folder per messaging platform.
@@ -29,6 +32,8 @@ app/
     telegram/parser.py             Telegram update -> ParsedMessage. Pure / sync. No I/O.
     (discord/, groupme/, whatsapp/ — planned)
   db/                              SQLAlchemy 2.0 async models + Alembic migrations. Platform-agnostic.
+                                   Tables: groups, members, events, meetings, attendance_records,
+                                   availability_requests, availability_responses.
   worker/                          ARQ tasks: send_reminder, check_weather, find_places, derive_timezone
                                    + check_group_silence cron. MIXED: calls telegram.Bot directly today.
 tests/                             Pytest-asyncio. Every test is isolated; no real DB / Redis / HTTP / Anthropic.

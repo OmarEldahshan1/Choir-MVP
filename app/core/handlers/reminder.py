@@ -50,4 +50,4 @@ async def handle(
         event.payload = {**event.payload, "job_id": getattr(job, "job_id", None)}
         await session.flush()
 
-    return Response(text=f"Reminder set for {friendly_datetime(msg.reminder_when)}. I'll let the group know.")
+    return Response(text=f"Reminder set for {friendly_datetime(msg.reminder_when, memory.timezone)}. I'll let the group know.")

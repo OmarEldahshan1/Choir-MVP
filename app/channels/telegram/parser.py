@@ -31,12 +31,14 @@ def parse(update: dict) -> ParsedMessage | None:
         return None
 
     user_name = user.get("first_name") or user.get("username") or "there"
+    username = user.get("username")
 
     return ParsedMessage(
         group_id=str(chat_id),
         user_id=int(user_id),
         user_name=user_name,
         text=text,
+        username=username,
     )
 
 

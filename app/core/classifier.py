@@ -173,4 +173,10 @@ async def classify(
     msg.reminder_text = _coerce_str(data.get("reminder_text"))
     msg.reminder_when = _coerce_datetime(data.get("reminder_when"))
     msg.activity_query = _coerce_str(data.get("activity_query"))
+    msg.member_name = _coerce_str(data.get("member_name"))
+    msg.member_role = _coerce_str(data.get("member_role"))
+    msg.attendance_title = _coerce_str(data.get("attendance_title"))
+    msg.find_time_title = _coerce_str(data.get("find_time_title"))
+    week_offset = _coerce_int(data.get("find_time_week_offset"))
+    msg.find_time_week_offset = week_offset if week_offset is not None else 0
     return msg

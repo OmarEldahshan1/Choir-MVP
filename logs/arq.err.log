@@ -1,46 +1,26 @@
-16:20:43: Starting worker for 5 functions: send_reminder, check_weather, find_places, derive_timezone, cron:check_group_silence
-16:20:43: redis_version=? mem_usage=? clients_connected=? db_keys=4
-16:21:00:   1.12s \u2192 cron:check_group_silence()
-16:21:01:   0.77s \u2190 cron:check_group_silence \u25cf 
-16:22:00:   1.15s \u2192 cron:check_group_silence()
-16:22:01:   0.23s \u2190 cron:check_group_silence \u25cf 
-16:23:00:   1.13s \u2192 cron:check_group_silence()
-16:23:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:24:00:   1.12s \u2192 cron:check_group_silence()
-16:24:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:25:00:   1.14s \u2192 cron:check_group_silence()
-16:25:00:   0.21s \u2190 cron:check_group_silence \u25cf 
-16:26:00:   1.14s \u2192 cron:check_group_silence()
-16:26:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:27:00:   1.15s \u2192 cron:check_group_silence()
-16:27:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:28:00:   1.11s \u2192 cron:check_group_silence()
-16:28:01:   0.27s \u2190 cron:check_group_silence \u25cf 
-16:29:00:   1.10s \u2192 cron:check_group_silence()
-16:29:00:   0.21s \u2190 cron:check_group_silence \u25cf 
-16:30:00:   1.13s \u2192 cron:check_group_silence()
-16:30:00:   0.19s \u2190 cron:check_group_silence \u25cf 
-16:31:00:   1.14s \u2192 cron:check_group_silence()
-16:31:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:32:00:   1.10s \u2192 cron:check_group_silence()
-16:32:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:33:00:   1.12s \u2192 cron:check_group_silence()
-16:33:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:34:00:   1.12s \u2192 cron:check_group_silence()
-16:34:00:   0.25s \u2190 cron:check_group_silence \u25cf 
-16:35:00:   1.11s \u2192 cron:check_group_silence()
-16:35:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:36:00:   1.11s \u2192 cron:check_group_silence()
-16:36:01:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:37:00:   1.14s \u2192 cron:check_group_silence()
-16:37:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:38:00:   1.11s \u2192 cron:check_group_silence()
-16:38:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:39:00:   1.14s \u2192 cron:check_group_silence()
-16:39:00:   0.19s \u2190 cron:check_group_silence \u25cf 
-16:39:27: 118.09s \u2192 f2d3348e84754d4aae6adbfe0fbcedf0:send_reminder('-5243097923', 'reminder', '47ccac8d-b77a-4619-b6a1-e648bed63585')
-16:39:28:   1.08s \u2190 f2d3348e84754d4aae6adbfe0fbcedf0:send_reminder \u25cf 
-16:40:00:   1.14s \u2192 cron:check_group_silence()
-16:40:00:   0.20s \u2190 cron:check_group_silence \u25cf 
-16:41:00:   1.13s \u2192 cron:check_group_silence()
-16:41:00:   0.20s \u2190 cron:check_group_silence \u25cf 
+17:27:59: Starting worker for 5 functions: send_reminder, check_weather, find_places, derive_timezone, cron:check_group_silence
+17:27:59: redis_version=? mem_usage=? clients_connected=? db_keys=5
+17:29:00:   1.12s \u2192 cron:check_group_silence()
+17:29:01:   0.87s \u2190 cron:check_group_silence \u25cf 
+17:30:00:   1.13s \u2192 cron:check_group_silence()
+17:30:00:   0.25s \u2190 cron:check_group_silence \u25cf 
+17:31:00:   1.14s \u2192 cron:check_group_silence()
+17:31:00:   0.23s \u2190 cron:check_group_silence \u25cf 
+17:32:00:   1.12s \u2192 cron:check_group_silence()
+17:32:00:   0.22s \u2190 cron:check_group_silence \u25cf 
+17:33:00:   1.14s \u2192 cron:check_group_silence()
+17:33:01:   0.21s \u2190 cron:check_group_silence \u25cf 
+17:34:00:   1.13s \u2192 cron:check_group_silence()
+17:34:00:   0.26s \u2190 cron:check_group_silence \u25cf 
+17:35:00:   1.12s \u2192 cron:check_group_silence()
+17:35:00:   0.23s \u2190 cron:check_group_silence \u25cf 
+17:36:00:   1.12s \u2192 cron:check_group_silence()
+17:36:00:   0.28s \u2190 cron:check_group_silence \u25cf 
+17:37:00:   1.13s \u2192 cron:check_group_silence()
+17:37:00:   0.22s \u2190 cron:check_group_silence \u25cf 
+17:38:00:   1.14s \u2192 cron:check_group_silence()
+17:38:01:   0.22s \u2190 cron:check_group_silence \u25cf 
+17:39:00:   1.12s \u2192 cron:check_group_silence()
+17:39:01:   0.22s \u2190 cron:check_group_silence \u25cf 
+17:40:00:   1.14s \u2192 cron:check_group_silence()
+17:40:01:   0.21s \u2190 cron:check_group_silence \u25cf 

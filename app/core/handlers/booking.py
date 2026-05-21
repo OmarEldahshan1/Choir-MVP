@@ -65,6 +65,6 @@ async def handle(
     )
     filename = f"{msg.booking_what.replace(' ', '_').lower()}.ics"
     return Response(
-        text=f"Got it — {msg.booking_what} at {msg.booking_where}, {friendly_datetime(msg.booking_when)}. I've noted it.",
-        payload={"ics_attachment": {"filename": filename, "data": ics_data}},
+        text=f"Got it — {msg.booking_what} at {msg.booking_where}, {friendly_datetime(msg.booking_when, memory.timezone)}. I've noted it.",
+        payload={"document": {"filename": filename, "data": ics_data, "caption": "Add to your calendar"}},
     )

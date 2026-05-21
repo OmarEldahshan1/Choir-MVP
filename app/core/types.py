@@ -15,6 +15,14 @@ class Intent(str, Enum):
     ACTIVITY_SEARCH = "activity_search"
     PLAN_RECALL = "plan_recall"
     AVAILABILITY = "availability"
+    # Member roster
+    MEMBER_LIST = "member_list"
+    MEMBER_ROLE = "member_role"
+    # Attendance
+    ATTENDANCE_START = "attendance_start"
+    ATTENDANCE_REPORT = "attendance_report"
+    # When2Meet killer
+    FIND_TIME = "find_time"
     UNKNOWN = "unknown"
 
 
@@ -24,6 +32,7 @@ class ParsedMessage:
     user_id: int
     user_name: str
     text: str
+    username: str | None = None
     intent: Intent = Intent.UNKNOWN
     poll_question: str | None = None
     poll_options: list[str] = field(default_factory=list)
@@ -34,6 +43,14 @@ class ParsedMessage:
     reminder_text: str | None = None
     reminder_when: datetime | None = None
     activity_query: str | None = None
+    # Roster
+    member_name: str | None = None
+    member_role: str | None = None
+    # Attendance
+    attendance_title: str | None = None
+    # When2Meet
+    find_time_title: str | None = None
+    find_time_week_offset: int = 0  # 0 = this week, 1 = next week
 
 
 @dataclass

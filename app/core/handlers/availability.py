@@ -12,7 +12,7 @@ async def handle(
     session: AsyncSession,
     services: HandlerServices | None = None,
 ) -> Response:
-    when_str = friendly_date(msg.booking_when) if msg.booking_when else "this week"
+    when_str = friendly_date(msg.booking_when, memory.timezone) if msg.booking_when else "this week"
     question = f"Who's free {when_str}?"
     options = ["Free", "Busy"]
 
