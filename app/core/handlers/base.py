@@ -2,7 +2,7 @@ from typing import Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.types import GroupMemory, ParsedMessage, Response
+from app.core.types import GroupMemory, ParsedMessage, Response
 
 
 class HandlerServices(Protocol):

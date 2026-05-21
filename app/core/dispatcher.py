@@ -1,8 +1,12 @@
+"""CORE — routes an Intent to the right handler. Platform-agnostic.
+
+Plain match statement. No magic. New intent = new case here.
+"""
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.handlers import activity, availability, booking, plan_recall, poll, reminder
-from app.handlers.base import HandlerServices
-from app.types import GroupMemory, Intent, ParsedMessage, Response
+from app.core.handlers import activity, availability, booking, plan_recall, poll, reminder
+from app.core.handlers.base import HandlerServices
+from app.core.types import GroupMemory, Intent, ParsedMessage, Response
 
 
 async def dispatch(

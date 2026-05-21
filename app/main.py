@@ -1,5 +1,10 @@
 """FastAPI webhook receiver.
 
+MIXED: core dispatch routing + Telegram-specific I/O (Bot calls, webhook secret, update parsing).
+When we add a second channel, the brain-side routing stays; the Telegram-specific bits move
+into app/channels/telegram/. See app/channels/base.py for the Channel interface that other
+platforms (Discord, GroupMe, WhatsApp) will implement.
+
 Thin routing layer. Each branch delegates to a module: processor/classifier/dispatcher/onboarding.
 No intent logic, no formatting logic, no DB-write logic lives here.
 """
@@ -14,14 +19,15 @@ from fastapi import FastAPI, Header, HTTPException, Request
 from sqlalchemy.ext.asyncio import async_sessionmaker, AsyncSession
 from telegram import Bot
 
-from app import classifier, dispatcher, processor
-from app.config import get_settings
+from app.core import classifier, dispatcher
+from app.channels.telegram import parser as processor
+from app.core.config import get_settings
 from app.db.models import Group
 from app.db.session import get_session_factory
-from app.memory import store as memory_store
-from app.onboarding import flow as onboarding_flow
-from app.services import ServiceContainer
-from app.types import Response
+from app.core.memory import store as memory_store
+from app.core.onboarding import flow as onboarding_flow
+from app.core.services import ServiceContainer
+from app.core.types import Response
 
 log = logging.getLogger(__name__)
 

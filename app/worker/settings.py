@@ -1,5 +1,9 @@
 """ARQ WorkerSettings.
 
+MIXED: creates the Telegram Bot client at startup, but the task functions themselves
+are mostly platform-agnostic. When we add a second channel, ctx["channel"] (a Channel
+adapter — see app/channels/base.py) will replace the direct telegram.Bot dependency.
+
 Run with:
     arq app.worker.settings.WorkerSettings
 """
@@ -9,12 +13,12 @@ from arq.connections import RedisSettings
 from arq.cron import cron
 from telegram import Bot
 
-from app.classifier import AnthropicClient
-from app.config import get_settings
+from app.core.classifier import AnthropicClient
+from app.core.config import get_settings
 from app.db.session import get_session_factory
-from app.services.places import PlacesService
-from app.services.timezone import TimezoneService
-from app.services.weather import WeatherService
+from app.core.services.places import PlacesService
+from app.core.services.timezone import TimezoneService
+from app.core.services.weather import WeatherService
 from app.worker.tasks import (
     check_group_silence,
     check_weather,

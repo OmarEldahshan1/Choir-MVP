@@ -1,4 +1,10 @@
-from app.types import ParsedMessage
+"""CHANNEL: telegram — parses Telegram update dicts into our ParsedMessage type.
+
+Every messaging platform has its own incoming-message format. This file is Telegram-specific.
+Equivalents for Discord/GroupMe/WhatsApp would live in app/channels/<platform>/processor.py
+and satisfy the same parse_incoming() / is_bot_addressed() interface in app/channels/base.py.
+"""
+from app.core.types import ParsedMessage
 
 
 def parse(update: dict) -> ParsedMessage | None:

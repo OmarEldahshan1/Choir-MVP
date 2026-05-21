@@ -9,9 +9,9 @@ from __future__ import annotations
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Group
-from app.handlers.base import HandlerServices
-from app.onboarding.states import OnboardingState
-from app.types import ParsedMessage, Response
+from app.core.handlers.base import HandlerServices
+from app.core.onboarding.states import OnboardingState
+from app.core.types import ParsedMessage, Response
 
 INTRO = (
     "Hey, I'm Choir. I help groups coordinate without the back-and-forth. "

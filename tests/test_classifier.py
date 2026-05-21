@@ -3,8 +3,8 @@ from datetime import datetime, timezone
 
 import pytest
 
-from app.classifier import classify
-from app.types import Intent
+from app.core.classifier import classify
+from app.core.types import Intent
 
 from tests.conftest import FakeLLMClient, load_fixture, make_msg
 

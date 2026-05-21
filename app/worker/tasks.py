@@ -1,10 +1,15 @@
 """ARQ task functions.
 
+MIXED: business logic is platform-agnostic, but the tasks currently call ctx["bot"]
+(telegram.Bot) directly. When we add a second channel, ctx["channel"] (a Channel adapter —
+see app/channels/base.py) will replace those direct Bot calls.
+
 Each task receives an ARQ ctx dict containing services we populated in WorkerSettings.on_startup:
   ctx["bot"]            telegram.Bot
   ctx["session_factory"] async_sessionmaker
   ctx["places"]         PlacesService
   ctx["weather"]        WeatherService
+  ctx["timezone"]       TimezoneService
 """
 from __future__ import annotations
 
@@ -14,10 +19,12 @@ from uuid import UUID
 
 from sqlalchemy import select
 
-from app._format import friendly_date
+from app.core.date_format import friendly_date
+from app.core.services.places import Place
+from app.core.services.weather import WeatherResult
 from app.db.models import Event, Group
-from app.services.places import Place
-from app.services.weather import WeatherResult
+
+log = logging.getLogger(__name__)
 
 
 async def derive_timezone(ctx: dict, group_id: str) -> None:
@@ -33,8 +40,6 @@ async def derive_timezone(ctx: dict, group_id: str) -> None:
         if tz:
             group.timezone = tz
             await session.commit()
-
-log = logging.getLogger(__name__)
 
 
 async def send_reminder(ctx: dict, group_id: str, text: str, event_id: str) -> None:
@@ -116,7 +121,7 @@ async def find_places(ctx: dict, group_id: str, query: str, city: str, event_id:
 
 async def check_group_silence(ctx: dict) -> None:
     """Cron: send a one-time nudge to any group that has gone quiet."""
-    from app.config import get_settings
+    from app.core.config import get_settings
 
     settings = get_settings()
     threshold = datetime.now(timezone.utc) - timedelta(seconds=settings.nudge_silence_seconds)

@@ -4,7 +4,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Event, Group
-from app.types import GroupMemory
+from app.core.types import GroupMemory
 
 
 async def load(session: AsyncSession, group_id: str) -> GroupMemory:

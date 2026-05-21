@@ -4,23 +4,34 @@
 
 ## Layout
 
+The codebase splits brain (platform-agnostic) from mouth/ears (per-platform).
+See README.md for the human-readable map.
+
 ```
 app/
-  main.py            FastAPI app + /webhook route. Thin: parses, branches, delegates.
-  config.py          Settings (pydantic-settings). One get_settings() entry point.
-  types.py           Intent, ParsedMessage, Response, GroupMemory.
-  processor.py       Telegram update -> ParsedMessage. Pure / sync. No I/O.
-  classifier.py      The only LLM call per user message. JSON-out, falls back to UNKNOWN on any error.
-  dispatcher.py      Plain match statement on Intent. No magic.
-  handlers/          poll, booking, reminder, activity, availability, plan_recall.
-                     All share signature handle(msg, memory, session, services=None) -> Response.
-  services/          places.py, weather.py: Claude-backed adapters (see "Claude as sole API" below).
-  memory/store.py    GroupMemory load/save. Reads last 10 events.
-  db/                SQLAlchemy 2.0 async models + Alembic migrations (001_init).
-  worker/            ARQ tasks: send_reminder, check_weather, find_places + check_group_silence cron.
-  onboarding/        3-question state machine (AWAITING_NAME -> _CITY -> _ORGANIZER -> COMPLETE).
-  prompts/system.md  Classifier system prompt template.
-tests/               Pytest-asyncio. Every test is isolated; no real DB / Redis / HTTP / Anthropic.
+  main.py                          FastAPI entry. Currently MIXED: brain dispatch + Telegram I/O.
+                                   Telegram bits move to channels/telegram/ when we add a 2nd platform.
+  core/                            THE BRAIN — platform-agnostic. Same code on Telegram, Discord, GroupMe, etc.
+    config.py                      Settings (pydantic-settings). One get_settings() entry point.
+    types.py                       Intent, ParsedMessage, Response, GroupMemory.
+    classifier.py                  The only LLM call per user message. JSON-out, falls back to UNKNOWN on error.
+    dispatcher.py                  Plain match statement on Intent. No magic.
+    date_format.py                 Cross-platform datetime formatting.
+    calendar_file.py               .ics calendar file builder (booking exports).
+    handlers/                      poll, booking, reminder, activity, availability, plan_recall.
+                                   Shared signature: handle(msg, memory, session, services=None) -> Response.
+    services/                      places.py, weather.py, timezone.py: Claude-backed adapters.
+    memory/store.py                GroupMemory load/save. Reads last 10 events.
+    onboarding/                    3-question state machine (AWAITING_NAME -> _CITY -> _ORGANIZER -> COMPLETE).
+    prompts/system.md              Classifier system prompt template.
+  channels/                        MOUTH AND EARS — one folder per messaging platform.
+    base.py                        Channel Protocol — what every platform must implement.
+    telegram/parser.py             Telegram update -> ParsedMessage. Pure / sync. No I/O.
+    (discord/, groupme/, whatsapp/ — planned)
+  db/                              SQLAlchemy 2.0 async models + Alembic migrations. Platform-agnostic.
+  worker/                          ARQ tasks: send_reminder, check_weather, find_places, derive_timezone
+                                   + check_group_silence cron. MIXED: calls telegram.Bot directly today.
+tests/                             Pytest-asyncio. Every test is isolated; no real DB / Redis / HTTP / Anthropic.
 ```
 
 ## Engineering rules (from spec)
@@ -29,7 +40,7 @@ tests/               Pytest-asyncio. Every test is isolated; no real DB / Redis 
 2. Every handler has the same signature: `handle(msg, memory, session, services=None) -> Response`.
 3. The classifier is the only place an LLM is called per user message. Services that need LLMs (places, weather) are invoked from ARQ worker tasks, not from handlers.
 4. External services are injected adapters, never inline calls.
-5. All config in env via `app/config.py`.
+5. All config in env via `app/core/config.py`.
 6. Handlers return `Response`, never raise. Dispatcher checks `response.ok`.
 7. Async all the way down.
 8. One migration per schema change. Migrations are append-only.

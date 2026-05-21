@@ -1,3 +1,8 @@
+"""CORE — vocabulary used everywhere in the brain.
+
+Platform-agnostic. Every channel produces ParsedMessage and consumes Response, so these types
+are the contract between the brain and the mouth/ears. See app/channels/base.py.
+"""
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum

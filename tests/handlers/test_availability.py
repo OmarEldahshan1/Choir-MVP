@@ -1,8 +1,8 @@
 from datetime import datetime, timezone
 
 from app.db.models import Event
-from app.handlers import availability
-from app.types import Intent
+from app.core.handlers import availability
+from app.core.types import Intent
 
 from tests.conftest import make_msg
 

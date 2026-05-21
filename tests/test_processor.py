@@ -1,4 +1,4 @@
-from app.processor import is_bot_mentioned, parse
+from app.channels.telegram.parser import is_bot_mentioned, parse
 
 
 def _text_update(text: str, *, entities: list[dict] | None = None) -> dict:

@@ -1,6 +1,6 @@
 from app.db.models import Group
-from app.onboarding import flow
-from app.onboarding.states import OnboardingState
+from app.core.onboarding import flow
+from app.core.onboarding.states import OnboardingState
 
 from tests.conftest import make_msg
 

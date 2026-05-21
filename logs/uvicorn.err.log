@@ -1,4 +1,7 @@
-INFO:     Started server process [19928]
+INFO:     Started server process [37052]
 INFO:     Waiting for application startup.
 INFO:     Application startup complete.
 INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+classifier raw response: '```json\n{\n  "intent": "reminder",\n  "poll_question": null,\n  "poll_options": [],\n  "booking_what": null,\n  "booking_where": null,\n  "booking_when": null,\n  "booking_headcount": null,\n  "reminder_text": "reminder",\n  "reminder_when": "2026-05-21T21:39:26.801403+00:00",\n  "activity_query": null\n}\n```'
+classifier raw response: '```json\n{\n  "intent": "unknown",\n  "poll_question": null,\n  "poll_options": [],\n  "booking_what": null,\n  "booking_where": null,\n  "booking_when": null,\n  "booking_headcount": null,\n  "reminder_text": null,\n  "reminder_when": null,\n  "activity_query": null\n}\n```'
+classifier raw response: '```json\n{\n  "intent": "unknown",\n  "poll_question": null,\n  "poll_options": [],\n  "booking_what": null,\n  "booking_where": null,\n  "booking_when": null,\n  "booking_headcount": null,\n  "reminder_text": null,\n  "reminder_when": null,\n  "activity_query": null\n}\n```'

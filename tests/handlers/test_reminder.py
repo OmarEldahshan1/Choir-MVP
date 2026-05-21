@@ -1,9 +1,9 @@
 from datetime import datetime, timedelta, timezone
 
 from app.db.models import Event
-from app.handlers import reminder
-from app.services import ServiceContainer
-from app.types import Intent
+from app.core.handlers import reminder
+from app.core.services import ServiceContainer
+from app.core.types import Intent
 
 from tests.conftest import make_msg
 

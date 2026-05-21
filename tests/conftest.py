@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from app.types import GroupMemory, ParsedMessage
+from app.core.types import GroupMemory, ParsedMessage
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 
@@ -167,7 +167,7 @@ class FakePlacesService:
     calls: list[tuple[str, str]] = field(default_factory=list)
 
     async def search(self, query: str, city: str) -> list[Any]:
-        from app.services.places import Place
+        from app.core.services.places import Place
 
         self.calls.append((query, city))
         return [Place(**c) for c in self.canned]
@@ -179,7 +179,7 @@ class FakeWeatherService:
     calls: list[tuple[str, datetime]] = field(default_factory=list)
 
     async def get_forecast(self, city: str, date: datetime) -> Any:
-        from app.services.weather import WeatherResult
+        from app.core.services.weather import WeatherResult
 
         self.calls.append((city, date))
         return self.canned or WeatherResult(condition="Clear", temp_c=20.0, is_bad=False)

@@ -1,8 +1,8 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Event
-from app.handlers.base import HandlerServices
-from app.types import GroupMemory, ParsedMessage, Response
+from app.core.handlers.base import HandlerServices
+from app.core.types import GroupMemory, ParsedMessage, Response
 
 
 async def handle(

@@ -1,9 +1,9 @@
 from datetime import datetime, timezone
 
 from app.db.models import Event
-from app.handlers import booking
-from app.services import ServiceContainer
-from app.types import Intent
+from app.core.handlers import booking
+from app.core.services import ServiceContainer
+from app.core.types import Intent
 
 from tests.conftest import make_msg
 

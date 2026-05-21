@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timezone
 
-from app.services.weather import WeatherService
+from app.core.services.weather import WeatherService
 
 from tests.conftest import FakeLLMClient
 

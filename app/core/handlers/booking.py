@@ -1,10 +1,10 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app._format import friendly_datetime
-from app._ics import make_ics_bytes
+from app.core.date_format import friendly_datetime
+from app.core.calendar_file import make_ics_bytes
 from app.db.models import Event
-from app.handlers.base import HandlerServices
-from app.types import GroupMemory, ParsedMessage, Response
+from app.core.handlers.base import HandlerServices
+from app.core.types import GroupMemory, ParsedMessage, Response
 
 
 async def handle(

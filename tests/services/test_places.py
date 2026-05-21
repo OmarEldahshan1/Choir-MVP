@@ -1,6 +1,6 @@
 import json
 
-from app.services.places import PlacesService
+from app.core.services.places import PlacesService
 
 from tests.conftest import FakeLLMClient
 

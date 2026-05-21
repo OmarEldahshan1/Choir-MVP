@@ -1,3 +1,8 @@
+"""CORE — the single Claude call per user message.
+
+Takes a ParsedMessage (from any channel) plus GroupMemory, returns the same ParsedMessage
+with intent + extracted fields filled in. Falls back to UNKNOWN on any LLM error.
+"""
 import json
 import logging
 import re
@@ -5,8 +10,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from app.config import get_settings
-from app.types import GroupMemory, Intent, ParsedMessage
+from app.core.config import get_settings
+from app.core.types import GroupMemory, Intent, ParsedMessage
 
 log = logging.getLogger(__name__)
 
