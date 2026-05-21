@@ -37,6 +37,7 @@ class Response:
     method: str = "sendMessage"
     payload: dict = field(default_factory=dict)
     error: str | None = None
+    pending_action: dict | None = None
 
     @property
     def ok(self) -> bool:
@@ -52,3 +53,4 @@ class GroupMemory:
     organizer_name: str | None = None
     recent_events: list[dict] = field(default_factory=list)
     onboarding_complete: bool = False
+    pending_action: dict | None = None

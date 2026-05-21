@@ -26,12 +26,14 @@ def _render_system_prompt(memory: GroupMemory, now: datetime) -> str:
     recent = "\n".join(
         f"- {e.get('type')} ({e.get('status')}) — {e.get('payload', {})}" for e in memory.recent_events[:5]
     ) or "(none yet)"
+    pending = json.dumps(memory.pending_action) if memory.pending_action else "(none)"
     return (
         template.replace("{group_name}", memory.display_name or "(not set)")
         .replace("{city}", memory.city or "(not set)")
         .replace("{timezone}", memory.timezone or "(not set)")
         .replace("{organizer_name}", memory.organizer_name or "(not set)")
         .replace("{recent_events}", recent)
+        .replace("{pending_action}", pending)
         .replace("{now_utc}", now.isoformat())
     )
 

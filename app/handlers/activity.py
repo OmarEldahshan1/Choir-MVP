@@ -12,10 +12,19 @@ async def handle(
     services: HandlerServices | None = None,
 ) -> Response:
     if not msg.activity_query:
-        return Response(text="What kind of spot — food, drinks, something to do?")
+        return Response(
+            text="What kind of spot — food, drinks, something to do?",
+            pending_action={"intent": "activity_search", "partial": {}},
+        )
 
     if not memory.city:
-        return Response(text="What city should I search in?")
+        return Response(
+            text="What city should I search in?",
+            pending_action={
+                "intent": "activity_search",
+                "partial": {"activity_query": msg.activity_query},
+            },
+        )
 
     event = Event(
         group_id=msg.group_id,

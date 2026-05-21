@@ -2,13 +2,10 @@ from datetime import datetime, timezone
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app._format import friendly_datetime
 from app.db.models import Event
 from app.handlers.base import HandlerServices
 from app.types import GroupMemory, ParsedMessage, Response
-
-
-def _format_when(dt: datetime) -> str:
-    return dt.strftime("%a %b %-d at %-I:%M %p")
 
 
 async def handle(
@@ -18,9 +15,15 @@ async def handle(
     services: HandlerServices | None = None,
 ) -> Response:
     if not msg.reminder_text:
-        return Response(text="What should I remind everyone about?")
+        return Response(
+            text="What should I remind everyone about?",
+            pending_action={"intent": "reminder", "partial": {}},
+        )
     if not msg.reminder_when:
-        return Response(text=f"When should I remind everyone to {msg.reminder_text}?")
+        return Response(
+            text=f"When should I remind everyone to {msg.reminder_text}?",
+            pending_action={"intent": "reminder", "partial": {"reminder_text": msg.reminder_text}},
+        )
 
     if msg.reminder_when <= datetime.now(timezone.utc):
         return Response(text="That time's already passed — when should the reminder fire?")
@@ -47,4 +50,4 @@ async def handle(
         event.payload = {**event.payload, "job_id": getattr(job, "job_id", None)}
         await session.flush()
 
-    return Response(text=f"Reminder set for {_format_when(msg.reminder_when)}. I'll let the group know.")
+    return Response(text=f"Reminder set for {friendly_datetime(msg.reminder_when)}. I'll let the group know.")

@@ -1,0 +1,12 @@
+15:28:59: Starting worker for 5 functions: send_reminder, check_weather, find_places, derive_timezone, cron:check_group_silence
+15:28:59: redis_version=? mem_usage=? clients_connected=? db_keys=2
+15:30:00:   1.13s \u2192 cron:check_group_silence()
+15:30:01:   0.76s \u2190 cron:check_group_silence \u25cf 
+15:31:00:   1.11s \u2192 cron:check_group_silence()
+15:31:00:   0.27s \u2190 cron:check_group_silence \u25cf 
+15:32:00:   1.15s \u2192 cron:check_group_silence()
+15:32:00:   0.21s \u2190 cron:check_group_silence \u25cf 
+15:33:00:   1.10s \u2192 cron:check_group_silence()
+15:33:00:   0.21s \u2190 cron:check_group_silence \u25cf 
+15:34:00:   1.16s \u2192 cron:check_group_silence()
+15:34:00:   0.21s \u2190 cron:check_group_silence \u25cf 

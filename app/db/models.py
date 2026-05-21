@@ -25,6 +25,7 @@ class Group(Base):
     onboarding_state: Mapped[str | None] = mapped_column(String, nullable=True)
     nudge_sent: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     last_message_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(timezone=True), nullable=True)
+    pending_action: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), nullable=False, server_default=func.now()
     )

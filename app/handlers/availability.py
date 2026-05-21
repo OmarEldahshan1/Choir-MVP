@@ -1,14 +1,9 @@
-from datetime import datetime
-
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app._format import friendly_date
 from app.db.models import Event
 from app.handlers.base import HandlerServices
 from app.types import GroupMemory, ParsedMessage, Response
-
-
-def _format_when(dt: datetime) -> str:
-    return dt.strftime("%a %b %-d")
 
 
 async def handle(
@@ -17,7 +12,7 @@ async def handle(
     session: AsyncSession,
     services: HandlerServices | None = None,
 ) -> Response:
-    when_str = _format_when(msg.booking_when) if msg.booking_when else "this week"
+    when_str = friendly_date(msg.booking_when) if msg.booking_when else "this week"
     question = f"Who's free {when_str}?"
     options = ["Free", "Busy"]
 

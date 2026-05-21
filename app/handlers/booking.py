@@ -1,12 +1,10 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app._format import friendly_datetime
+from app._ics import make_ics_bytes
 from app.db.models import Event
 from app.handlers.base import HandlerServices
 from app.types import GroupMemory, ParsedMessage, Response
-
-
-def _format_when(dt) -> str:
-    return dt.strftime("%a %b %-d at %-I:%M %p")
 
 
 async def handle(
@@ -16,11 +14,23 @@ async def handle(
     services: HandlerServices | None = None,
 ) -> Response:
     if not msg.booking_what:
-        return Response(text="What's the plan — dinner, drinks, a movie?")
+        return Response(
+            text="What's the plan — dinner, drinks, a movie?",
+            pending_action={"intent": "booking", "partial": {}},
+        )
     if not msg.booking_where:
-        return Response(text=f"Where for {msg.booking_what}?")
+        return Response(
+            text=f"Where for {msg.booking_what}?",
+            pending_action={"intent": "booking", "partial": {"booking_what": msg.booking_what}},
+        )
     if not msg.booking_when:
-        return Response(text=f"When's {msg.booking_what} at {msg.booking_where}?")
+        return Response(
+            text=f"When's {msg.booking_what} at {msg.booking_where}?",
+            pending_action={
+                "intent": "booking",
+                "partial": {"booking_what": msg.booking_what, "booking_where": msg.booking_where},
+            },
+        )
 
     event = Event(
         group_id=msg.group_id,
@@ -47,6 +57,14 @@ async def handle(
             str(event.id),
         )
 
+    ics_data = make_ics_bytes(
+        uid=event.id,
+        summary=f"{msg.booking_what} at {msg.booking_where}",
+        location=msg.booking_where,
+        start=msg.booking_when,
+    )
+    filename = f"{msg.booking_what.replace(' ', '_').lower()}.ics"
     return Response(
-        text=f"Got it — {msg.booking_what} at {msg.booking_where}, {_format_when(msg.booking_when)}. I've noted it."
+        text=f"Got it — {msg.booking_what} at {msg.booking_where}, {friendly_datetime(msg.booking_when)}. I've noted it.",
+        payload={"ics_attachment": {"filename": filename, "data": ics_data}},
     )

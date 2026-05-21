@@ -12,9 +12,15 @@ async def handle(
     services: HandlerServices | None = None,
 ) -> Response:
     if not msg.poll_question:
-        return Response(text="What's the question and what are the options?")
+        return Response(
+            text="What's the question and what are the options?",
+            pending_action={"intent": "poll", "partial": {}},
+        )
     if len(msg.poll_options) < 2:
-        return Response(text="I need at least two options — what should the choices be?")
+        return Response(
+            text="I need at least two options — what should the choices be?",
+            pending_action={"intent": "poll", "partial": {"poll_question": msg.poll_question}},
+        )
 
     event = Event(
         group_id=msg.group_id,

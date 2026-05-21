@@ -14,17 +14,40 @@ from uuid import UUID
 
 from sqlalchemy import select
 
+from app._format import friendly_date
 from app.db.models import Event, Group
 from app.services.places import Place
 from app.services.weather import WeatherResult
+
+
+async def derive_timezone(ctx: dict, group_id: str) -> None:
+    """One-shot Claude call to backfill a group's timezone from its city."""
+    timezone_service = ctx["timezone"]
+    session_factory = ctx["session_factory"]
+
+    async with session_factory() as session:
+        group = await session.get(Group, group_id)
+        if group is None or not group.city or group.timezone:
+            return
+        tz = await timezone_service.for_city(group.city)
+        if tz:
+            group.timezone = tz
+            await session.commit()
 
 log = logging.getLogger(__name__)
 
 
 async def send_reminder(ctx: dict, group_id: str, text: str, event_id: str) -> None:
+    from telegram import InlineKeyboardButton, InlineKeyboardMarkup
+
     bot = ctx["bot"]
     session_factory = ctx["session_factory"]
-    await bot.send_message(chat_id=int(group_id), text=f"Reminder: {text}")
+    keyboard = InlineKeyboardMarkup([[
+        InlineKeyboardButton("Snooze 30m", callback_data=f"r:s30:{event_id}"),
+        InlineKeyboardButton("Snooze 1h", callback_data=f"r:s60:{event_id}"),
+        InlineKeyboardButton("Done", callback_data=f"r:done:{event_id}"),
+    ]])
+    await bot.send_message(chat_id=int(group_id), text=f"Reminder: {text}", reply_markup=keyboard)
     async with session_factory() as session:
         event = await session.get(Event, UUID(event_id))
         if event is not None:
@@ -53,7 +76,7 @@ async def check_weather(ctx: dict, group_id: str, city: str, when_iso: str, even
     if not result.is_bad:
         return
 
-    nice_date = when.strftime("%a %b %-d")
+    nice_date = friendly_date(when)
     await bot.send_message(
         chat_id=int(group_id),
         text=f"Heads up — looks like {result.condition.lower()} on {nice_date}. Still on?",

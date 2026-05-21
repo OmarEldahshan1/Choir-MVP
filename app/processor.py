@@ -35,10 +35,16 @@ def parse(update: dict) -> ParsedMessage | None:
 
 
 def is_bot_mentioned(update: dict, bot_username: str) -> bool:
-    """True if the text message in this update @-mentions the bot."""
+    """True if the text message in this update @-mentions the bot OR replies to a bot message."""
     message = update.get("message")
     if not message:
         return False
+
+    reply = message.get("reply_to_message") or {}
+    reply_from = reply.get("from") or {}
+    if reply_from.get("username", "").lower() == bot_username.lstrip("@").lower() and bot_username:
+        return True
+
     text = message.get("text") or ""
     handle = f"@{bot_username.lstrip('@')}"
     if handle.lower() in text.lower():

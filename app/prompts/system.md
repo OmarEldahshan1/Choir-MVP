@@ -24,6 +24,9 @@ This group:
 Recent group activity:
 {recent_events}
 
+Pending action (the user was previously asked for a missing field — if their message looks like an answer to that, return the SAME intent and merge the partial fields with the new info; if they clearly switched topics, ignore this and classify fresh):
+{pending_action}
+
 Your task: classify the user's intent and extract all structured fields from the message.
 Return ONLY a JSON object. No preamble. No markdown. No explanation.
 Current UTC time: {now_utc}

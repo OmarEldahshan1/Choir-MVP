@@ -50,8 +50,28 @@ app = FastAPI(lifespan=lifespan)
 
 
 @app.get("/healthz")
-async def healthz() -> dict:
-    return {"ok": True}
+async def healthz(request: Request) -> dict:
+    state = request.app.state
+    checks: dict[str, str] = {}
+
+    try:
+        from sqlalchemy import text
+
+        async with state.session_factory() as session:
+            await session.execute(text("SELECT 1"))
+        checks["db"] = "ok"
+    except Exception as e:
+        checks["db"] = f"error: {type(e).__name__}"
+
+    try:
+        await state.arq.ping()
+        checks["redis"] = "ok"
+    except Exception as e:
+        checks["redis"] = f"error: {type(e).__name__}"
+
+    checks["bot"] = "ok" if state.bot is not None else "no-token"
+    ok = all(v == "ok" for k, v in checks.items() if k != "bot")
+    return {"ok": ok, "checks": checks}
 
 
 @app.post("/webhook")
@@ -77,6 +97,10 @@ async def _route(update: dict, session: AsyncSession, state) -> None:
         await onboarding_flow.on_chat_member_update(update["my_chat_member"], session, state.bot)
         return
 
+    if "callback_query" in update:
+        await _handle_callback_query(update["callback_query"], session, state)
+        return
+
     if "poll" in update and update["poll"].get("is_closed"):
         await _handle_poll_closed(update["poll"], session, state.bot)
         return
@@ -91,15 +115,29 @@ async def _route(update: dict, session: AsyncSession, state) -> None:
     memory = await memory_store.load(session, msg.group_id)
 
     if not memory.onboarding_complete:
-        response = await onboarding_flow.on_message(msg, session)
+        response = await onboarding_flow.on_message(msg, session, state.services)
         await _send(state.bot, msg.group_id, response, session)
         return
 
     if not processor.is_bot_mentioned(update, state.bot_username):
         return
 
+    if state.bot is not None:
+        try:
+            await state.bot.send_chat_action(chat_id=int(msg.group_id), action="typing")
+        except Exception:
+            log.debug("send_chat_action failed", exc_info=True)
+
     msg = await classifier.classify(msg, memory, datetime.now(timezone.utc))
     response = await dispatcher.dispatch(msg, memory, session, state.services)
+
+    # Persist conversational continuity: handler sets pending_action when asking for a missing
+    # field, leaves it None on success. We mirror that into the groups table.
+    group = await session.get(Group, msg.group_id)
+    if group is not None:
+        group.pending_action = response.pending_action
+        await session.flush()
+
     await _send(state.bot, msg.group_id, response, session)
 
 
@@ -157,6 +195,96 @@ async def _handle_poll_closed(poll: dict, session: AsyncSession, bot: Bot) -> No
     await bot.send_message(chat_id=int(event.group_id), text=text)
 
 
+async def _handle_callback_query(cb: dict, session: AsyncSession, state) -> None:
+    """Handle inline-keyboard button presses (reminder snooze/done)."""
+    from datetime import timedelta
+    from uuid import UUID
+
+    from app.db.models import Event
+
+    cb_id = cb.get("id")
+    data = cb.get("data") or ""
+    msg = cb.get("message") or {}
+    chat_id = (msg.get("chat") or {}).get("id")
+    message_id = msg.get("message_id")
+    original_text = msg.get("text") or "Reminder"
+
+    if not data.startswith("r:") or state.bot is None:
+        if cb_id:
+            try:
+                await state.bot.answer_callback_query(callback_query_id=cb_id)
+            except Exception:
+                log.debug("answer_callback_query failed", exc_info=True)
+        return
+
+    parts = data.split(":", 2)
+    if len(parts) != 3:
+        return
+    _, action, event_id_str = parts
+
+    snooze_seconds = {"s30": 30 * 60, "s60": 60 * 60}.get(action)
+
+    if action == "done":
+        try:
+            await state.bot.answer_callback_query(callback_query_id=cb_id, text="Done")
+        except Exception:
+            log.debug("answer_callback_query failed", exc_info=True)
+        if chat_id and message_id:
+            try:
+                await state.bot.edit_message_text(
+                    chat_id=chat_id, message_id=message_id, text=f"{original_text}\n\nDone ✓",
+                )
+            except Exception:
+                log.debug("edit_message_text failed", exc_info=True)
+        return
+
+    if snooze_seconds is None:
+        return
+
+    try:
+        event_uuid = UUID(event_id_str)
+    except ValueError:
+        return
+
+    event = await session.get(Event, event_uuid)
+    if event is None:
+        try:
+            await state.bot.answer_callback_query(callback_query_id=cb_id, text="Reminder not found")
+        except Exception:
+            pass
+        return
+
+    text = (event.payload or {}).get("text", "(reminder)")
+    new_time = datetime.now(timezone.utc) + timedelta(seconds=snooze_seconds)
+    new_event = Event(
+        group_id=event.group_id,
+        type="reminder",
+        status="pending",
+        scheduled_at=new_time,
+        payload={"text": text, "job_id": None, "snoozed_from": str(event.id)},
+    )
+    session.add(new_event)
+    await session.flush()
+    job = await state.arq.enqueue_job(
+        "send_reminder", event.group_id, text, str(new_event.id), _defer_until=new_time,
+    )
+    new_event.payload = {**new_event.payload, "job_id": getattr(job, "job_id", None)}
+    await session.flush()
+
+    label = "30 min" if action == "s30" else "1 hr"
+    try:
+        await state.bot.answer_callback_query(callback_query_id=cb_id, text=f"Snoozed {label}")
+    except Exception:
+        log.debug("answer_callback_query failed", exc_info=True)
+    if chat_id and message_id:
+        try:
+            await state.bot.edit_message_text(
+                chat_id=chat_id, message_id=message_id, text=f"{original_text}\n\nSnoozed {label}.",
+            )
+        except Exception:
+            log.debug("edit_message_text failed", exc_info=True)
+
+
 async def _send(bot: Bot, group_id: str, response: Response, session: AsyncSession) -> None:
     if not response.ok:
         log.error("handler returned error: %s", response.error)
@@ -178,3 +306,17 @@ async def _send(bot: Bot, group_id: str, response: Response, session: AsyncSessi
                 await session.flush()
     else:
         await bot.send_message(chat_id=chat_id, text=response.text)
+        ics = (response.payload or {}).get("ics_attachment")
+        if ics:
+            import io
+
+            from telegram import InputFile
+
+            try:
+                await bot.send_document(
+                    chat_id=chat_id,
+                    document=InputFile(io.BytesIO(ics["data"]), filename=ics["filename"]),
+                    caption="Add to your calendar",
+                )
+            except Exception:
+                log.exception("send_document (ics) failed")

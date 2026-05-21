@@ -13,8 +13,15 @@ from app.classifier import AnthropicClient
 from app.config import get_settings
 from app.db.session import get_session_factory
 from app.services.places import PlacesService
+from app.services.timezone import TimezoneService
 from app.services.weather import WeatherService
-from app.worker.tasks import check_group_silence, check_weather, find_places, send_reminder
+from app.worker.tasks import (
+    check_group_silence,
+    check_weather,
+    derive_timezone,
+    find_places,
+    send_reminder,
+)
 
 
 async def on_startup(ctx: dict) -> None:
@@ -24,6 +31,7 @@ async def on_startup(ctx: dict) -> None:
     ctx["session_factory"] = get_session_factory()
     ctx["places"] = PlacesService(llm)
     ctx["weather"] = WeatherService(llm)
+    ctx["timezone"] = TimezoneService(llm)
 
 
 async def on_shutdown(ctx: dict) -> None:
@@ -33,7 +41,7 @@ async def on_shutdown(ctx: dict) -> None:
 
 
 class WorkerSettings:
-    functions = [send_reminder, check_weather, find_places]
+    functions = [send_reminder, check_weather, find_places, derive_timezone]
     cron_jobs = [cron(check_group_silence, second={0})]
     on_startup = staticmethod(on_startup)
     on_shutdown = staticmethod(on_shutdown)

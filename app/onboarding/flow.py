@@ -9,6 +9,7 @@ from __future__ import annotations
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import Group
+from app.handlers.base import HandlerServices
 from app.onboarding.states import OnboardingState
 from app.types import ParsedMessage, Response
 
@@ -63,7 +64,11 @@ async def on_chat_member_update(payload: dict, session: AsyncSession, bot) -> No
     await bot.send_message(chat_id=int(chat_id), text=Q_NAME)
 
 
-async def on_message(msg: ParsedMessage, session: AsyncSession) -> Response:
+async def on_message(
+    msg: ParsedMessage,
+    session: AsyncSession,
+    services: HandlerServices | None = None,
+) -> Response:
     """Advance onboarding by one question based on current state."""
     group = await session.get(Group, msg.group_id)
     if group is None:
@@ -95,6 +100,8 @@ async def on_message(msg: ParsedMessage, session: AsyncSession) -> Response:
         group.onboarding_state = None
         group.onboarding_complete = True
         await session.flush()
+        if services is not None and group.city and not group.timezone:
+            await services.arq.enqueue_job("derive_timezone", group.id)
         return Response(text=_completion_text(group))
 
     return Response(text=Q_NAME)

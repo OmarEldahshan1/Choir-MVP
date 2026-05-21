@@ -60,3 +60,29 @@ def test_mention_absent():
 
 def test_mention_returns_false_for_empty_update():
     assert is_bot_mentioned({}, "choir") is False
+
+
+def test_reply_to_bot_message_counts_as_mention():
+    update = _text_update("yes that one")
+    update["message"]["reply_to_message"] = {
+        "message_id": 99,
+        "from": {"id": 1, "username": "choir", "is_bot": True},
+        "text": "which option?",
+    }
+    assert is_bot_mentioned(update, "choir") is True
+
+
+def test_reply_to_other_user_is_not_a_mention():
+    update = _text_update("yes that one")
+    update["message"]["reply_to_message"] = {
+        "message_id": 99,
+        "from": {"id": 2, "username": "someone_else"},
+        "text": "anyone hungry?",
+    }
+    assert is_bot_mentioned(update, "choir") is False
+
+
+def test_empty_bot_username_does_not_match_anyone():
+    update = _text_update("hi")
+    update["message"]["reply_to_message"] = {"from": {"username": ""}}
+    assert is_bot_mentioned(update, "") is False

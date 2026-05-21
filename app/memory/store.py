@@ -38,6 +38,7 @@ async def load(session: AsyncSession, group_id: str) -> GroupMemory:
         organizer_name=group.organizer_name,
         recent_events=recent_events,
         onboarding_complete=group.onboarding_complete,
+        pending_action=group.pending_action,
     )
 
 

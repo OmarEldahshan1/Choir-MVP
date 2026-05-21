@@ -1,6 +1,7 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app._format import friendly_date, friendly_datetime
 from app.db.models import Event
 from app.handlers.base import HandlerServices
 from app.types import GroupMemory, ParsedMessage, Response
@@ -11,7 +12,7 @@ def _summarize(event: Event) -> str:
     if event.type == "booking":
         what = payload.get("what", "the plan")
         where = payload.get("where", "")
-        when = event.scheduled_at.strftime("%a %b %-d at %-I:%M %p") if event.scheduled_at else ""
+        when = friendly_datetime(event.scheduled_at) if event.scheduled_at else ""
         pieces = [what]
         if where:
             pieces.append(f"at {where}")
@@ -19,7 +20,7 @@ def _summarize(event: Event) -> str:
             pieces.append(when)
         return f"Last plan: {' '.join(pieces)}."
     if event.type == "availability_poll":
-        when = event.scheduled_at.strftime("%a %b %-d") if event.scheduled_at else "this week"
+        when = friendly_date(event.scheduled_at) if event.scheduled_at else "this week"
         return f"Last thing on deck: an availability poll for {when}."
     return f"Last plan ({event.type}): {payload}."
 
