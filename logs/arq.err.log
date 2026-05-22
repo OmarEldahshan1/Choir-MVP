@@ -203,3 +203,39 @@
 19:29:01:   0.38s \u2190 cron:check_group_silence \u25cf 
 19:30:00:   1.21s \u2192 cron:check_group_silence()
 19:30:00:   0.33s \u2190 cron:check_group_silence \u25cf 
+19:31:00:   1.27s \u2192 cron:check_group_silence()
+19:31:01:   0.32s \u2190 cron:check_group_silence \u25cf 
+19:32:00:   1.31s \u2192 cron:check_group_silence()
+19:32:01:   0.39s \u2190 cron:check_group_silence \u25cf 
+19:33:00:   1.15s \u2192 cron:check_group_silence()
+19:33:00:   0.27s \u2190 cron:check_group_silence \u25cf 
+19:34:00:   1.20s \u2192 cron:check_group_silence()
+19:34:00:   0.35s \u2190 cron:check_group_silence \u25cf 
+22:00:09: Starting worker for 5 functions: send_reminder, check_weather, find_places, derive_timezone, cron:check_group_silence
+22:00:09: redis_version=? mem_usage=? clients_connected=? db_keys=0
+22:01:00:   1.13s \u2192 cron:check_group_silence()
+22:01:01:   0.93s \u2190 cron:check_group_silence \u25cf 
+22:02:00:   1.15s \u2192 cron:check_group_silence()
+22:02:00:   0.24s \u2190 cron:check_group_silence \u25cf 
+22:03:00:   1.13s \u2192 cron:check_group_silence()
+22:03:00:   0.19s \u2190 cron:check_group_silence \u25cf 
+22:04:00:   1.13s \u2192 cron:check_group_silence()
+22:04:00:   0.20s \u2190 cron:check_group_silence \u25cf 
+22:05:00:   1.13s \u2192 cron:check_group_silence()
+22:05:00:   0.20s \u2190 cron:check_group_silence \u25cf 
+22:06:00:   1.14s \u2192 cron:check_group_silence()
+22:06:00:   0.18s \u2190 cron:check_group_silence \u25cf 
+22:07:00:   1.14s \u2192 cron:check_group_silence()
+22:07:00:   0.19s \u2190 cron:check_group_silence \u25cf 
+22:08:00:   1.14s \u2192 cron:check_group_silence()
+22:08:00:   0.25s \u2190 cron:check_group_silence \u25cf 
+22:09:00:   1.11s \u2192 cron:check_group_silence()
+22:09:00:   0.18s \u2190 cron:check_group_silence \u25cf 
+22:10:00:   1.09s \u2192 cron:check_group_silence()
+22:10:00:   0.20s \u2190 cron:check_group_silence \u25cf 
+22:11:00:   1.13s \u2192 cron:check_group_silence()
+22:11:00:   0.19s \u2190 cron:check_group_silence \u25cf 
+22:12:00:   1.10s \u2192 cron:check_group_silence()
+22:12:00:   0.23s \u2190 cron:check_group_silence \u25cf 
+22:12:17:  59.05s \u2192 eb2256de98ff48d49367e4a987da8341:send_reminder('-5243097923', 'check the calendar', '58f798ab-2d3b-4cfa-b372-e463643de55d')
+22:12:18:   0.83s \u2190 eb2256de98ff48d49367e4a987da8341:send_reminder \u25cf 
