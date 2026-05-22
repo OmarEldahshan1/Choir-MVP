@@ -89,6 +89,28 @@ async def on_message(
         return Response(text=Q_CITY)
 
     if state is OnboardingState.AWAITING_CITY:
+        # Soft validation: if the answer looks nothing like a city, ask one more time.
+        # The validator fails open (returns valid=True) on any LLM error.
+        is_valid = True
+        if services is not None and getattr(services, "validator", None) is not None:
+            is_valid, _ = await services.validator.validate_city(answer)
+        if not is_valid:
+            group.onboarding_state = OnboardingState.AWAITING_CITY_RETRY.value
+            await session.flush()
+            return Response(
+                text=(
+                    f"Hmm, '{answer[:60]}' doesn't look like a city to me. "
+                    "What city are you actually in? (You can also fix this later — "
+                    "just say 'our city is X'.)"
+                )
+            )
+        group.city = answer
+        group.onboarding_state = OnboardingState.AWAITING_ORGANIZER.value
+        await session.flush()
+        return Response(text=Q_ORGANIZER)
+
+    if state is OnboardingState.AWAITING_CITY_RETRY:
+        # Second try — accept whatever they gave. Users can fix via UPDATE_SETTINGS later.
         group.city = answer
         group.onboarding_state = OnboardingState.AWAITING_ORGANIZER.value
         await session.flush()

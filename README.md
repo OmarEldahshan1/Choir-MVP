@@ -26,6 +26,7 @@ app/
     dispatcher.py                  Routes the user's intent to the right handler.
     date_format.py                 Date/time formatting (Windows + POSIX safe).
     calendar_file.py               Builds .ics calendar files (for booking confirmations).
+    rate_limit.py                  Redis-backed per-key rate limiter. Caps Anthropic spend per group.
     prompts/
       system.md                    System prompt sent to Claude for classification.
     handlers/                      One file per intent. Same signature, same return shape.
@@ -40,6 +41,7 @@ app/
       member_role.py               "Make Sarah president" — assign or clear someone's role
       attendance.py                "Take attendance" (start) + "Show attendance" (report+CSV export)
       find_time.py                 THE wedge — When2Meet-style 7-day × 3-slot grid for finding meeting times
+      update_settings.py           Self-service reset: "our city is Chicago" / "reset" — fix onboarding mistakes
     onboarding/
       flow.py                      3-question intro when bot joins a new group.
       states.py                    States of that flow.
@@ -50,6 +52,7 @@ app/
       places.py                    "Find places" guesses.
       weather.py                   "Typical weather for city + date" guesses.
       timezone.py                  "IANA timezone for this city" lookup.
+      validator.py                 Sanity-checks onboarding input (catches "@bot make a poll" as a city).
 
   ─── channels/  MOUTH & EARS  (one folder per platform) ─────────
   channels/
@@ -136,6 +139,9 @@ What Choir does today:
 - **Roster** — auto-tracks every member who speaks; `/members` to view; "@bot make Sarah president" to assign roles
 - **Attendance** — `/attendance` posts a take-roll message with Here/Out/Close buttons; `/attended` shows recent stats + CSV export
 - **Find-a-time** — `/findtime` posts a 7-day × 3-slot grid; members tap their free slots; Show overlap reveals the best times
+- **Self-service settings** — "our city is actually Chicago", "set our name to The Crew", "reset" — users can fix mistakes without re-adding the bot
+- **Input validation** — onboarding asks Claude to sanity-check city answers (catches "@bot make a poll" as a city)
+- **Rate limiting** — per-group cap on classifier calls (default 10/min) to keep Anthropic bills bounded
 
 ## What's next on the roadmap
 

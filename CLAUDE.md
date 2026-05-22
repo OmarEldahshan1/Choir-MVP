@@ -19,10 +19,11 @@ app/
     date_format.py                 Cross-platform datetime formatting.
     calendar_file.py               .ics calendar file builder (booking exports).
     handlers/                      poll, booking, reminder, activity, availability, plan_recall,
-                                   member_list, member_role, attendance, find_time.
+                                   member_list, member_role, attendance, find_time, update_settings.
                                    Shared signature: handle(msg, memory, session, services=None) -> Response.
                                    attendance.py exports handle_start + handle_report (2 intents).
-    services/                      places.py, weather.py, timezone.py: Claude-backed adapters.
+    rate_limit.py                  Redis-backed per-key INCR+TTL rate limiter.
+    services/                      places.py, weather.py, timezone.py, validator.py: Claude-backed adapters.
     memory/store.py                GroupMemory load/save. Reads last 10 events.
     memory/roster.py               Member roster: upsert (auto-track), list, find-by-name, set_role.
     onboarding/                    3-question state machine (AWAITING_NAME -> _CITY -> _ORGANIZER -> COMPLETE).

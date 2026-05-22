@@ -15,6 +15,7 @@ from app.core.handlers import (
     plan_recall,
     poll,
     reminder,
+    update_settings,
 )
 from app.core.handlers.base import HandlerServices
 from app.core.types import GroupMemory, Intent, ParsedMessage, Response
@@ -49,6 +50,8 @@ async def dispatch(
             return await attendance.handle_report(msg, memory, session, services)
         case Intent.FIND_TIME:
             return await find_time.handle(msg, memory, session, services)
+        case Intent.UPDATE_SETTINGS:
+            return await update_settings.handle(msg, memory, session, services)
         case Intent.UNKNOWN | _:
             return Response(
                 text=(

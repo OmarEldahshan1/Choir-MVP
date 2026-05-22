@@ -43,11 +43,12 @@ Intent meanings:
 - attendance_start  → take attendance for a meeting happening now (e.g., "/attendance", "take attendance for tonight's exec meeting", "roll call")
 - attendance_report → show recent meeting attendance stats / export
 - find_time         → THE big one: find a time everyone is free (e.g., "find a time we can meet", "when can we all do dinner this week", "/findtime"). Prefer this over availability for full scheduling.
+- update_settings   → user wants to fix/change group setup (e.g., "our city is actually Chicago", "set our name to The Crew", "make John the organizer", "reset" / "start over"). Set settings_field to one of 'name'|'city'|'organizer'|'all'.
 - unknown           → none of the above; the dispatcher will give a helpful prompt
 
 JSON schema (return ALL keys, use null when not applicable):
 {
-  "intent": "poll|booking|reminder|activity_search|plan_recall|availability|member_list|member_role|attendance_start|attendance_report|find_time|unknown",
+  "intent": "poll|booking|reminder|activity_search|plan_recall|availability|member_list|member_role|attendance_start|attendance_report|find_time|update_settings|unknown",
   "poll_question": "string or null",
   "poll_options": ["string"] or [],
   "booking_what": "string or null",
@@ -61,5 +62,7 @@ JSON schema (return ALL keys, use null when not applicable):
   "member_role": "string or null (e.g., 'president', 'treasurer', 'social chair'; use 'none' to clear)",
   "attendance_title": "string or null (defaults to 'Meeting' if not specified)",
   "find_time_title": "string or null (defaults to 'Meeting time')",
-  "find_time_week_offset": "integer (0=this week, 1=next week, 2=in two weeks). Default 0."
+  "find_time_week_offset": "integer (0=this week, 1=next week, 2=in two weeks). Default 0.",
+  "settings_field": "'name' | 'city' | 'organizer' | 'all' | null",
+  "settings_value": "string or null (the new value to set; null when settings_field is 'all' or when not provided)"
 }

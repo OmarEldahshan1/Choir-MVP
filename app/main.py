@@ -24,11 +24,14 @@ from telegram import Bot, InlineKeyboardButton, InlineKeyboardMarkup, InputFile
 
 from app.channels.telegram import parser as processor
 from app.core import classifier, dispatcher
+from app.core.classifier import AnthropicClient
 from app.core.config import get_settings
 from app.core.memory import store as memory_store
 from app.core.memory.roster import upsert_member
 from app.core.onboarding import flow as onboarding_flow
+from app.core.rate_limit import within_rate_limit
 from app.core.services import ServiceContainer
+from app.core.services.validator import ValidatorService
 from app.core.types import Response
 from app.db.models import (
     AttendanceRecord,
@@ -58,7 +61,11 @@ async def lifespan(app: FastAPI):
         app.state.bot = None
         app.state.bot_username = ""
     app.state.arq = await create_pool(RedisSettings.from_dsn(settings.redis_url))
-    app.state.services = ServiceContainer(arq=app.state.arq)
+    validator = None
+    if settings.anthropic_api_key:
+        llm = AnthropicClient(settings.anthropic_api_key, settings.anthropic_model)
+        validator = ValidatorService(llm)
+    app.state.services = ServiceContainer(arq=app.state.arq, validator=validator)
     app.state.session_factory = get_session_factory()
     yield
     await app.state.arq.close()
@@ -150,6 +157,22 @@ async def _route(update: dict, session: AsyncSession, state) -> None:
         return
 
     if not processor.is_bot_mentioned(update, state.bot_username):
+        return
+
+    # Per-group rate limit — caps Anthropic spend on spammy chats. Configurable via env.
+    if not await within_rate_limit(
+        state.arq,
+        f"ratelimit:classifier:{msg.group_id}",
+        state.settings.classifier_max_per_minute,
+    ):
+        if state.bot is not None:
+            try:
+                await state.bot.send_message(
+                    chat_id=int(msg.group_id),
+                    text="Whoa, easy on the @mentions — I'll catch up in a minute.",
+                )
+            except Exception:
+                log.debug("rate-limit notice failed", exc_info=True)
         return
 
     if state.bot is not None:

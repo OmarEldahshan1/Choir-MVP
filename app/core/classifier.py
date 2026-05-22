@@ -179,4 +179,6 @@ async def classify(
     msg.find_time_title = _coerce_str(data.get("find_time_title"))
     week_offset = _coerce_int(data.get("find_time_week_offset"))
     msg.find_time_week_offset = week_offset if week_offset is not None else 0
+    msg.settings_field = _coerce_str(data.get("settings_field"))
+    msg.settings_value = _coerce_str(data.get("settings_value"))
     return msg

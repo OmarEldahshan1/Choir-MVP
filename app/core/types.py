@@ -23,6 +23,8 @@ class Intent(str, Enum):
     ATTENDANCE_REPORT = "attendance_report"
     # When2Meet killer
     FIND_TIME = "find_time"
+    # Self-service settings reset / update
+    UPDATE_SETTINGS = "update_settings"
     UNKNOWN = "unknown"
 
 
@@ -51,6 +53,9 @@ class ParsedMessage:
     # When2Meet
     find_time_title: str | None = None
     find_time_week_offset: int = 0  # 0 = this week, 1 = next week
+    # Settings update
+    settings_field: str | None = None  # 'name' | 'city' | 'organizer' | 'all'
+    settings_value: str | None = None
 
 
 @dataclass

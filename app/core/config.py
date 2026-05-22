@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     webhook_base_url: str = ""
     log_level: str = "INFO"
     nudge_silence_seconds: int = Field(default=300, ge=10)
+    classifier_max_per_minute: int = Field(default=10, ge=1)
 
 
 @lru_cache(maxsize=1)
