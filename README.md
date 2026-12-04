@@ -1,6 +1,12 @@
-# Choir — codebase map
+# Choir
 
-Choir is a coordination assistant that lives inside a group chat. It runs on Telegram today; the code is organized so we can add Discord, GroupMe, and WhatsApp without rewriting the brain.
+Choir is a coordination assistant that lives inside a group chat. Mention it in a Telegram group and it runs polls, books plans with calendar invites, sets reminders, takes attendance and finds a meeting time that works for everyone.
+
+<!-- Add a screenshot of Choir working in a group chat here, e.g. ![Choir in a Telegram group](docs/screenshot.png) -->
+
+**Built with:** Python, FastAPI, ARQ worker queue, Redis, PostgreSQL with SQLAlchemy and Alembic, the Anthropic API, and a pytest test suite.
+
+**Design:** platform logic is separated from the messaging layer, so Discord, GroupMe and WhatsApp can be added without rewriting the core. It runs on Telegram today.
 
 ## The mental model: brain vs. mouth & ears
 
@@ -83,7 +89,7 @@ logs/                              Runtime logs from uvicorn, arq, ngrok.
 .env                               Secrets and config (not committed).
 alembic.ini                        Migration tool config.
 pyproject.toml                     Python package + dependencies.
-CLAUDE.md                          Project rules and engineering principles.
+Choir.md                           Project rules and engineering principles.
 README.md                          This file.
 ```
 
@@ -105,7 +111,7 @@ README.md                          This file.
 
 ## Running it
 
-See `CLAUDE.md` for setup and run commands. Quick version:
+See `Choir.md` for setup and run commands. Quick version:
 
 ```sh
 # Start services (already running as background processes):
@@ -120,7 +126,7 @@ ngrok http --domain=cedar-sister-trifocals.ngrok-free.dev 8000
 curl http://localhost:8000/healthz
 ```
 
-## Architecture rules (also in CLAUDE.md)
+## Architecture rules (also in Choir.md)
 
 1. **One Claude call per user message** — only the classifier. Handlers don't call Claude.
 2. **Heavy work goes to the worker** — webhooks should be fast. Anything slow gets enqueued via ARQ.
