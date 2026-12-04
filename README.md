@@ -2,7 +2,7 @@
 
 Choir is a coordination assistant that lives inside a group chat. Mention it in a Telegram group and it runs polls, books plans with calendar invites, sets reminders, takes attendance and finds a meeting time that works for everyone.
 
-<!-- Add a screenshot of Choir working in a group chat here, e.g. ![Choir in a Telegram group](docs/screenshot.png) -->
+![Choir running roster, attendance and reminder commands in a Telegram group](docs/screenshot.png)
 
 **Built with:** Python, FastAPI, ARQ worker queue, Redis, PostgreSQL with SQLAlchemy and Alembic, the Anthropic API, and a pytest test suite.
 
